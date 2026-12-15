@@ -1,0 +1,8 @@
+pitch/
+.next/
+node_modules/
+*.tsbuildinfo
+.env*
+*.log
+README.md
+IMAGERY.md

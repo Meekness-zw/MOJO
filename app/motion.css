@@ -1,0 +1,164 @@
+/* The poster and all controls keep their resting geometry during the animation. */
+.headline-line, .dish strong span, #gallery figcaption span {display: inline-block}
+.marked-word {position: relative; white-space: nowrap}
+.marked-word svg {
+  position: absolute;
+  width: 100%;
+  height: auto;
+  top: 94%;
+  left: 0;
+  color: #faa72f;
+  stroke-width: 5;
+  transform: rotate(-1deg);
+}
+[data-direction] {--direction: 1}
+[data-direction="-1"] {--direction: -1}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root {
+    --snap: cubic-bezier(.2,.86,.25,1.22);
+    --ease-out: cubic-bezier(.17,.78,.22,1);
+  }
+
+  /* Each glyph lands on the same baseline. Later interactions use the pointer's origin. */
+  .letter {
+    transform-origin: 50% 87%;
+    animation: stamp .51s var(--ease-out) calc(var(--order) * 27ms) backwards;
+  }
+  @keyframes stamp {
+    0% {opacity: 0; transform: translateY(.22em) rotate(-9deg) scaleY(.5)}
+    45% {opacity: 1; transform: translateY(-.035em) rotate(2deg) scaleY(1.045)}
+    72% {transform: translateY(.008em) scaleY(.98)}
+    100% {transform: none}
+  }
+  .portrait {animation: portrait-in .77s var(--ease-out) .12s backwards}
+  @keyframes portrait-in {
+    from {clip-path: circle(0% at 50% 75%)}
+    to {clip-path: circle(100% at 50% 75%)}
+  }
+  .herb, .chilli {animation: season .54s var(--snap) .4s backwards}
+  .chilli {animation-delay: .58s; --twist: 32deg}
+  @keyframes season {
+    from {opacity: 0; rotate: var(--twist, -32deg); scale: .15}
+    to {opacity: 1; rotate: 0deg; scale: 1}
+  }
+
+  /* A short three-stroke sizzle, with a quiet hold between bursts. */
+  .rays path {
+    transform-origin: 72px 64px;
+    animation: sizzle 4.6s ease-out .75s infinite backwards;
+  }
+  .rays path:nth-child(2) {animation-delay: .83s}
+  .rays path:nth-child(3) {animation-delay: .91s}
+  @keyframes sizzle {
+    0% {transform: scale(.3); opacity: 0}
+    5% {transform: scale(1.19); opacity: 1}
+    10%, 88% {transform: scale(1); opacity: 1}
+    94%, 100% {transform: scale(1.31); opacity: 0}
+  }
+
+  /* Draw and crop in place as each section is reached. */
+  [data-seen] .headline-line {animation: ink .62s var(--ease-out) backwards}
+  [data-seen] .headline-line:last-child:not(:only-child) {animation-delay: .12s}
+  @keyframes ink {
+    from {clip-path: inset(0 102% -25% -2%)}
+    to {clip-path: inset(0 -2% -25% -2%)}
+  }
+  [data-seen] .marked-word path {
+    stroke-dasharray: 1;
+    animation: draw .52s ease-out .48s backwards;
+  }
+  @keyframes draw {from {stroke-dashoffset: 1} to {stroke-dashoffset: 0}}
+  .photos[data-seen]::before {animation: rules .8s var(--ease-out) backwards}
+  @keyframes rules {from {scale: 0 1}}
+  .photos[data-seen] button, .garden[data-seen] {
+    animation: slice .74s var(--ease-out) backwards;
+  }
+  .photos[data-seen] button:first-child {animation-delay: .11s}
+  .photos[data-seen] button:last-child {animation-delay: .21s}
+  @keyframes slice {
+    from {clip-path: polygon(0 108%,100% 100%,100% 100%,0 108%)}
+    to {clip-path: polygon(0 0,100% -8%,100% 100%,0 108%)}
+  }
+
+  /* Spinning is restricted to the food and the ink trails around it. */
+  .dish img {animation: serve .48s var(--ease-out)}
+  .dish strong span, #gallery figcaption span {animation: print .38s var(--ease-out)}
+  @keyframes serve {
+    0% {opacity: .2; rotate: calc(-64deg * var(--direction)); scale: .7}
+    70% {rotate: calc(4deg * var(--direction)); scale: 1.04}
+    100% {opacity: 1; rotate: 0deg; scale: 1}
+  }
+  @keyframes print {
+    from {opacity: 0; clip-path: inset(0 100% 0 0)}
+    to {opacity: 1; clip-path: inset(0)}
+  }
+  .dots button::after {transition: scale .18s var(--snap), opacity .2s}
+  .dots button[aria-pressed=true]::after {scale: 1.35}
+  .category-track span {transition: transform .35s cubic-bezier(.28,.85,.18,1.04)}
+  .categories button {transition: color .18s}
+  .platter {rotate: var(--drag, 0deg); transition: rotate .28s var(--snap)}
+  .menu-photo:active .platter {transition: none}
+  .menu-photo[data-seen] .platter img {animation: turn .62s var(--ease-out) backwards}
+  .menu-photo[data-seen] .plate-marks {animation: streak .68s ease-out}
+  @keyframes turn {
+    0% {opacity: .05; transform: rotate(calc(-105deg * var(--direction))) scale(.73)}
+    65% {opacity: 1; transform: rotate(calc(5deg * var(--direction))) scale(1.035)}
+    100% {transform: none}
+  }
+  @keyframes streak {
+    0% {opacity: 0; stroke-dasharray: 1; stroke-dashoffset: 1; rotate: calc(-85deg * var(--direction))}
+    38% {opacity: .92; stroke-dasharray: 1; stroke-dashoffset: 0}
+    100% {opacity: 0; stroke-dasharray: 1; stroke-dashoffset: -1; rotate: calc(80deg * var(--direction))}
+  }
+  .menu-photo:is(:hover, :focus-visible) .spin-label svg {animation: spin-hint .65s var(--ease-out)}
+  @keyframes spin-hint {to {rotate: 1turn}}
+  #menu-list[data-seen] article {animation: write-item .39s var(--ease-out) calc(var(--order) * 58ms) backwards}
+  #menu-list[data-seen] article h3 span {animation: price .39s var(--snap) calc(.1s + var(--order) * 58ms) backwards}
+  @keyframes write-item {
+    from {opacity: 0; clip-path: inset(0 35% 0 0)}
+    to {opacity: 1; clip-path: inset(0)}
+  }
+  @keyframes price {from {opacity: 0; transform: rotate(-10deg) scale(.7)}}
+
+  /* Keep the gallery frame in place. Change the direction of the wipe with the swipe. */
+  #gallery figure {--wipe: inset(0 100% 0 0 round 1rem)}
+  #gallery figure[data-direction="-1"] {--wipe: inset(0 0 0 100% round 1rem)}
+  #gallery img {animation: shutter .42s var(--ease-out)}
+  #gallery [data-direction="0"] img {animation: iris .48s var(--ease-out)}
+  @keyframes shutter {
+    from {clip-path: var(--wipe)}
+    to {clip-path: inset(0 0 0 0 round 1rem)}
+  }
+  @keyframes iris {from {clip-path: circle(0%)} to {clip-path: circle(74%)}}
+  dialog[open]::backdrop {animation: dim .28s ease-out}
+  @keyframes dim {from {opacity: 0}}
+  #booking[open], .nav.open {animation: unfold .3s var(--ease-out)}
+  @keyframes unfold {
+    from {opacity: .1; clip-path: inset(0 0 82% 0 round 1.5rem)}
+    to {opacity: 1; clip-path: inset(0 0 0 0 round 1.5rem)}
+  }
+  .button:active, .round:active {scale: .96}
+  .button, .round {transition: background-color .2s, color .2s, scale .16s var(--snap)}
+  .close svg {transition: rotate .35s var(--ease-out)}
+  .close:hover svg {rotate: 90deg}
+  .button:is(:hover, :focus-visible) svg {animation: clink .44s ease-out}
+  @keyframes clink {
+    28% {transform: rotate(-17deg)}
+    56% {transform: rotate(14deg)}
+    83% {transform: rotate(-6deg)}
+  }
+  @media (min-width: 701px) {
+    .nav > *::after {
+      content: "";
+      position: absolute;
+      inset: auto 20% 5% 20%;
+      height: 2px;
+      background: var(--lime);
+      scale: 0 1;
+      transform-origin: left;
+      transition: scale .24s var(--ease-out);
+    }
+    .nav > :is(:hover, :focus-visible)::after {scale: 1 1}
+  }
+}
